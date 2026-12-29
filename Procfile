@@ -1,1 +1,1 @@
-web: python manage.py migrate && python manage.py createsuperuser --noinput || true && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --workers 3 --threads 2 --bind 0.0.0.0:$PORT
+web: /opt/venv/bin/python manage.py migrate && /opt/venv/bin/python manage.py createsuperuser --noinput || true && /opt/venv/bin/python manage.py collectstatic --noinput && /opt/venv/bin/gunicorn config.wsgi:application --workers 3 --threads 2 --bind 0.0.0.0:$PORT
