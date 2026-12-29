@@ -1,0 +1,42 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Reporte — SegurosPro{% endblock %}</title>
+    {% bootstrap_css %}
+    <style>
+        body { background-color: #fff; color: #212529; font-size: 14px; }
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; margin: 0; }
+            .container { max-width: 100% !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-4">
+    <div class="no-print d-flex justify-content-between align-items-center mb-4 p-3 bg-light border rounded">
+        <a href="javascript:history.back()" class="btn btn-secondary btn-sm">← Volver al sistema</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm fw-semibold">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% static 'seguros/segurospro_logo.webp' %}" alt="SegurosPro" style="height: 60px; width: auto;">
+            <div>
+                <h5 class="mb-0 fw-bold">SegurosPro — Gestión Integral de Seguros</h5>
+                <small class="text-muted">{% block subtitulo %}Reporte Oficial{% endblock %}</small>
+            </div>
+        </div>
+        <div class="text-end small text-muted">
+            <div><strong>Fecha de emisión:</strong> {% now "d/m/Y H:i" %}</div>
+            <div><strong>Emitido por:</strong> {{ request.user.username }}</div>
+        </div>
+    </div>
+
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

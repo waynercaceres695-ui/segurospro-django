@@ -1,0 +1,49 @@
+{% extends 'seguros/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Pólizas</h3>
+    <a href="{% url 'crear_poliza' %}" class="btn btn-primary">+ Nueva Póliza</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por N° póliza, cédula, cliente o aseguradora...">
+    </div>
+    <div class="col-md-3">
+        <select name="estado" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="ACTIVA" {% if estado == 'ACTIVA' %}selected{% endif %}>Activa</option>
+            <option value="VENCIDA" {% if estado == 'VENCIDA' %}selected{% endif %}>Vencida</option>
+            <option value="ANULADA" {% if estado == 'ANULADA' %}selected{% endif %}>Anulada</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+        {% if q or estado %}<a href="{% url 'lista_polizas' %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+<div class="card"><table class="table table-striped align-middle mb-0">
+    <thead><tr><th>Número</th><th>Cliente</th><th>Aseguradora</th><th>Pago</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in polizas %}
+        <tr>
+            <td>{{ p.numero_poliza }}</td>
+            <td>{{ p.cliente }}</td>
+            <td>
+                {% if p.aseguradora.logo %}
+                    <img src="{{ p.aseguradora.logo.url }}" alt="{{ p.aseguradora.nombre }}" style="height: 45px; object-fit: contain;" class="me-1">
+                {% endif %}
+                {{ p.aseguradora.nombre }}
+            </td>
+            <td>{{ p.get_forma_pago_display }}</td>
+            <td>${{ p.prima_total }}</td>
+            <td>{{ p.get_estado_display }}</td>
+            <td class="text-nowrap"><a href="{% url 'detalle_poliza' p.pk %}" class="btn btn-sm btn-outline-primary">Detalle / Cuotas</a> <a href="{% url 'editar_poliza' p.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7" class="text-center py-3">No se encontraron pólizas.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

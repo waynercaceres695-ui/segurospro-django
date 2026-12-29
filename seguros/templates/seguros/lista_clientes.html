@@ -1,0 +1,45 @@
+{% extends 'seguros/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Clientes</h3>
+    <a href="{% url 'crear_cliente' %}" class="btn btn-primary">+ Nuevo Cliente</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por cédula, RIF, nombre, apellido o correo...">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        {% if q %}<a href="{% url 'lista_clientes' %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+<div class="card"><table class="table table-striped align-middle mb-0">
+    <thead><tr><th>Cédula / RIF</th><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Aseguradoras</th><th></th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+        <tr>
+            <td>{{ c.cedula }}</td>
+            <td>{{ c.nombre }} {{ c.apellido }}</td>
+            <td>{{ c.telefono }}</td>
+            <td>{{ c.email }}</td>
+            <td>
+                {% for a in c.aseguradoras_unicas %}
+                    {% if a.logo %}
+                        <img src="{{ a.logo.url }}" title="{{ a.nombre }}" alt="{{ a.nombre }}" style="height: 45px; object-fit: contain;" class="me-1">
+                    {% else %}
+                        <span class="badge bg-secondary">{{ a.nombre }}</span>
+                    {% endif %}
+                {% empty %}
+                    <span class="text-muted small">Sin pólizas</span>
+                {% endfor %}
+            </td>
+            <td class="text-nowrap"><a href="{% url 'detalle_cliente' c.pk %}" class="btn btn-sm btn-outline-primary">Ver detalle</a> <a href="{% url 'editar_cliente' c.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-center py-3">No se encontraron clientes{% if q %} para "{{ q }}"{% endif %}.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

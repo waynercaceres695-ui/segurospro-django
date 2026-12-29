@@ -1,0 +1,31 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso bloqueado — SegurosPro</title>
+    {% bootstrap_css %}
+    <style>body { background: radial-gradient(circle at center, #ffffff 0%, #e9eff8 100%); }</style>
+</head>
+<body class="d-flex align-items-center" style="min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card shadow-lg border-0 rounded-4 text-center">
+                    <div class="card-body p-4">
+                        <img src="{% static 'seguros/segurospro_logo.webp' %}" alt="SegurosPro" style="max-height: 110px; width: auto;" class="mb-3">
+                        <h5 class="text-danger fw-bold mb-2">Acceso bloqueado temporalmente</h5>
+                        <p class="text-muted small mb-3">
+                            Has superado el límite de <strong>5 intentos fallidos</strong> de inicio de sesión.
+                            Por seguridad, espera <strong>30 minutos</strong> antes de volver a intentarlo.
+                        </p>
+                        <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-sm">Volver al inicio</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

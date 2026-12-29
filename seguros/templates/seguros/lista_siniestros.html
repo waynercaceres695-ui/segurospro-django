@@ -1,0 +1,32 @@
+{% extends 'seguros/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Siniestros</h3>
+    <a href="{% url 'crear_siniestro' %}" class="btn btn-primary">+ Reportar Siniestro</a>
+</div>
+<div class="card"><table class="table table-striped align-middle mb-0">
+    <thead><tr><th>Póliza</th><th>Titular</th><th>Aseguradora</th><th>Tipo</th><th>Afectado</th><th>Fecha</th><th>Monto</th><th>Indemnizado</th><th></th></tr></thead>
+    <tbody>
+    {% for s in siniestros %}
+        <tr>
+            <td>{{ s.poliza.numero_poliza }}</td>
+            <td>{{ s.poliza.cliente.nombre }} {{ s.poliza.cliente.apellido }}</td>
+            <td>
+                {% if s.poliza.aseguradora.logo %}
+                    <img src="{{ s.poliza.aseguradora.logo.url }}" alt="{{ s.poliza.aseguradora.nombre }}" style="height: 36px; object-fit: contain;" class="me-1">
+                {% endif %}
+                {{ s.poliza.aseguradora.nombre }}
+            </td>
+            <td>{{ s.get_tipo_display }}</td>
+            <td>{% if s.nombre_afectado %}{{ s.nombre_afectado }} {{ s.apellido_afectado }}{% else %}Titular{% endif %}</td>
+            <td>{{ s.fecha_ocurrencia|date:"d/m/Y" }}</td>
+            <td>${{ s.monto_reclamado }}</td>
+            <td>{% if s.indemnizado %}<span class="badge bg-success">Sí</span>{% else %}<span class="badge bg-warning text-dark">Pendiente</span>{% endif %}</td>
+            <td><a href="{% url 'editar_siniestro' s.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="9" class="text-center py-3">Sin siniestros reportados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

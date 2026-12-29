@@ -1,0 +1,64 @@
+{% extends 'seguros/base_reporte.html' %}
+{% block title %}Estado de Cuenta — Póliza {{ poliza.numero_poliza }}{% endblock %}
+{% block subtitulo %}Estado de Cuenta de Póliza{% endblock %}
+
+{% block content %}
+<div class="row border rounded p-3 mb-4 align-items-center">
+    <div class="col-8">
+        <h6 class="fw-bold text-primary mb-2">Datos del Asegurado y Póliza</h6>
+        <p class="mb-1"><strong>Cliente:</strong> {{ poliza.cliente.nombre }} {{ poliza.cliente.apellido }} ({{ poliza.cliente.cedula }})</p>
+        <p class="mb-1"><strong>Teléfono / Email:</strong> {{ poliza.cliente.telefono }} · {{ poliza.cliente.email }}</p>
+        <p class="mb-1"><strong>N° Póliza:</strong> {{ poliza.numero_poliza }} | <strong>Ramo:</strong> {{ poliza.get_ramo_display }} | <strong>Estado:</strong> {{ poliza.get_estado_display }}</p>
+        <p class="mb-0"><strong>Vigencia:</strong> {{ poliza.fecha_inicio|date:"d/m/Y" }} al {{ poliza.fecha_vencimiento|date:"d/m/Y" }} | <strong>Forma de pago:</strong> {{ poliza.get_forma_pago_display }}</p>
+    </div>
+    <div class="col-4 text-end">
+        {% if poliza.aseguradora.logo %}
+            <img src="{{ poliza.aseguradora.logo.url }}" alt="{{ poliza.aseguradora.nombre }}" style="max-height: 75px; object-fit: contain;" class="mb-1">
+        {% endif %}
+        <div class="fw-bold">{{ poliza.aseguradora.nombre }}</div>
+        <small class="text-muted">RIF: {{ poliza.aseguradora.rif }}</small>
+    </div>
+</div>
+
+<h6 class="fw-bold mb-2">Cronograma de Cuotas</h6>
+<table class="table table-bordered table-sm mb-4">
+    <thead class="table-light"><tr><th>Cuota #</th><th>Fecha Vencimiento</th><th class="text-end">Monto</th><th class="text-center">Estado</th></tr></thead>
+    <tbody>
+    {% for c in cuotas %}
+        <tr>
+            <td>Cuota {{ c.numero }}</td>
+            <td>{{ c.fecha_vencimiento|date:"d/m/Y" }}</td>
+            <td class="text-end">${{ c.monto }}</td>
+            <td class="text-center">{% if c.pagada %}Pagada{% else %}Pendiente{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h6 class="fw-bold mb-2">Historial de Pagos Abonados</h6>
+<table class="table table-bordered table-sm mb-4">
+    <thead class="table-light"><tr><th>Fecha Pago</th><th>Cuota</th><th>Referencia</th><th class="text-end">Monto Abonado</th></tr></thead>
+    <tbody>
+    {% for p in pagos %}
+        <tr>
+            <td>{{ p.fecha_pago|date:"d/m/Y" }}</td>
+            <td>{% if p.cuota %}Cuota #{{ p.cuota.numero }}{% else %}Abono general{% endif %}</td>
+            <td>{{ p.referencia|default:"—" }}</td>
+            <td class="text-end">${{ p.monto }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4" class="text-center text-muted">No se registran pagos aún.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<div class="row justify-content-end">
+    <div class="col-md-5">
+        <table class="table table-bordered table-sm mb-0">
+            <tr><th>Prima Anual Total:</th><td class="text-end">${{ poliza.prima_anual }}</td></tr>
+            <tr><th>Total Pagado:</th><td class="text-end text-success fw-bold">${{ total_pagado }}</td></tr>
+            <tr><th>Saldo Pendiente:</th><td class="text-end text-danger fw-bold">${{ saldo_pendiente }}</td></tr>
+        </table>
+    </div>
+</div>
+{% endblock %}

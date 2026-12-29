@@ -1,0 +1,38 @@
+{% extends 'seguros/base_reporte.html' %}
+{% block title %}Reporte de Cartera de Pólizas{% endblock %}
+{% block subtitulo %}Reporte General de Cartera de Pólizas{% endblock %}
+
+{% block content %}
+<div class="no-print mb-3">
+    <span class="me-2 small fw-semibold">Filtrar por estado:</span>
+    <a href="{% url 'reporte_cartera' %}" class="btn btn-sm btn-outline-secondary {% if not estado_filtro %}active{% endif %}">Todas</a>
+    <a href="?estado=ACTIVA" class="btn btn-sm btn-outline-success {% if estado_filtro == 'ACTIVA' %}active{% endif %}">Activas</a>
+    <a href="?estado=VENCIDA" class="btn btn-sm btn-outline-warning {% if estado_filtro == 'VENCIDA' %}active{% endif %}">Vencidas</a>
+    <a href="?estado=ANULADA" class="btn btn-sm btn-outline-danger {% if estado_filtro == 'ANULADA' %}active{% endif %}">Anuladas</a>
+</div>
+
+<table class="table table-bordered table-sm align-middle">
+    <thead class="table-light">
+        <tr><th>N° Póliza</th><th>Cliente</th><th>Cédula / RIF</th><th>Aseguradora</th><th>Ramo</th><th>Vencimiento</th><th>Estado</th><th class="text-end">Prima Anual</th></tr>
+    </thead>
+    <tbody>
+    {% for p in polizas %}
+        <tr>
+            <td>{{ p.numero_poliza }}</td>
+            <td>{{ p.cliente.nombre }} {{ p.cliente.apellido }}</td>
+            <td>{{ p.cliente.cedula }}</td>
+            <td>{{ p.aseguradora.nombre }}</td>
+            <td>{{ p.get_ramo_display }}</td>
+            <td>{{ p.fecha_vencimiento|date:"d/m/Y" }}</td>
+            <td>{{ p.get_estado_display }}</td>
+            <td class="text-end">${{ p.prima_anual }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8" class="text-center py-3">No hay pólizas para mostrar.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot class="table-light">
+        <tr><th colspan="7" class="text-end">Total Primas ({{ polizas|length }} pólizas):</th><th class="text-end">${{ total_primas }}</th></tr>
+    </tfoot>
+</table>
+{% endblock %}

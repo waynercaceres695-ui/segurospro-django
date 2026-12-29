@@ -1,0 +1,29 @@
+{% extends 'seguros/base.html' %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-primary"><div class="card-body"><h6>Clientes Registrados</h6><h2>{{ total_clientes }}</h2></div></div></div>
+    <div class="col-md-4"><div class="card border-success"><div class="card-body"><h6>Pólizas Activas</h6><h2>{{ polizas_activas }}</h2></div></div></div>
+    <div class="col-md-4"><div class="card border-warning"><div class="card-body"><h6>Siniestros Pendientes</h6><h2>{{ total_siniestros }}</h2></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Últimas Pólizas</strong>
+        <a href="{% url 'crear_poliza' %}" class="btn btn-primary btn-sm">+ Nueva Póliza</a>
+    </div>
+    <table class="table table-hover mb-0">
+        <thead><tr><th>N° Póliza</th><th>Cliente</th><th>Aseguradora</th><th>Ramo</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        {% for p in ultimas_polizas %}
+            <tr>
+                <td>{{ p.numero_poliza }}</td><td>{{ p.cliente }}</td><td>{{ p.aseguradora }}</td>
+                <td>{{ p.get_ramo_display }}</td><td>{{ p.get_estado_display }}</td>
+                <td><a href="{% url 'detalle_poliza' p.pk %}" class="btn btn-sm btn-outline-primary">Ver cuotas</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center py-3">Aún no hay pólizas registradas.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

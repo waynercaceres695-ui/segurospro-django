@@ -1,0 +1,153 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SegurosPro — Gestión Integral de Seguros</title>
+    {% bootstrap_css %}
+    <style>
+        body {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("{% static 'seguros/segurospro_logo.webp' %}");
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: 480px auto;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .navbar {
+            position: relative;
+            z-index: 1050 !important;
+        }
+        .dropdown-menu {
+            z-index: 1060 !important;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.92);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'dashboard' %}">
+            <img src="{% static 'seguros/segurospro_logo.webp' %}" alt="SegurosPro" class="bg-white rounded p-1" style="height: 38px; width: auto;">
+            <span>SegurosPro</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPrincipal">
+            <div class="navbar-nav me-auto ms-3 gap-2">
+                <a class="nav-link" href="{% url 'dashboard' %}">Inicio</a>
+                <a class="nav-link" href="{% url 'lista_aseguradoras' %}">Aseguradoras</a>
+                <a class="nav-link" href="{% url 'lista_clientes' %}">Clientes</a>
+                <a class="nav-link" href="{% url 'lista_polizas' %}">Pólizas</a>
+                <a class="nav-link" href="{% url 'registrar_pago' %}">Registrar Pago</a>
+                <a class="nav-link" href="{% url 'lista_siniestros' %}">Siniestros</a>
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Reportes</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'reporte_cartera' %}">Cartera de Pólizas</a></li>
+                        <li><a class="dropdown-item" href="{% url 'reporte_siniestros' %}">Reporte de Siniestros</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <!-- Notificaciones -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" title="Notificaciones">
+                        <svg xmlns="http://w3.org" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901z"/>
+                        </svg>
+                        {% if total_notificaciones %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">{{ total_notificaciones }}</span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width: 340px; max-height: 380px; overflow-y: auto;">
+                        <li class="d-flex justify-content-between align-items-center px-3 py-1">
+                            <h6 class="dropdown-header p-0 m-0">Notificaciones</h6>
+                            {% if total_notificaciones %}
+                                <a href="{% url 'marcar_notificaciones_leidas' %}" class="small text-decoration-none">Marcar leídas</a>
+                            {% endif %}
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        {% for n in notificaciones %}
+                            <li>
+                                <a class="dropdown-item small py-2 {% if not n.leida %}fw-semibold bg-light{% else %}text-muted{% endif %}"
+                                   href="{% url 'leer_notificacion' n.id %}?next={{ n.url }}">
+                                    {% if n.tipo == 'vencimiento' %}⚠️{% else %}💳{% endif %}
+                                    {{ n.texto }}
+                                </a>
+                            </li>
+                        {% empty %}
+                            <li><span class="dropdown-item text-muted small">Sin notificaciones</span></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+
+                <!-- Cumpleaños -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" title="Cumpleaños">
+                        <svg xmlns="http://w3.org" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+                        </svg>
+                        {% if total_cumpleanos %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" style="font-size: 0.65rem;">{{ total_cumpleanos }}</span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width: 300px; max-height: 400px; overflow-y: auto;">
+                        <li><h6 class="dropdown-header">🎂 Cumpleaños de hoy</h6></li>
+                        {% for c in cumpleanos_hoy %}
+                            <li><a class="dropdown-item small" href="{% url 'ver_cumpleanos' c.notif_id c.pk %}"><strong>{{ c.nombre }} {{ c.apellido }}</strong><br><span class="text-muted">{{ c.telefono }} · {{ c.email }}</span></a></li>
+                        {% empty %}
+                            <li><span class="dropdown-item text-muted small">Nadie cumple años hoy</span></li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header">Próximos 7 días</h6></li>
+                        {% for c in cumpleanos_proximos %}
+                            <li><a class="dropdown-item small" href="{% url 'ver_cumpleanos' c.notif_id c.pk %}">{{ c.nombre }} {{ c.apellido }} <span class="text-muted">— {{ c.fecha_nacimiento|date:"d/m" }}</span></a></li>
+                        {% empty %}
+                            <li><span class="dropdown-item text-muted small">Sin cumpleaños próximos</span></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+
+                <!-- Usuario -->
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">{{ user.username }}</a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item small" href="/admin/">Panel Admin</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{% url 'logout' %}" method="post" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item fw-semibold" style="color: #dc3545 !important;">Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="container pb-5">
+    {% bootstrap_messages %}
+    {% block content %}{% endblock %}
+</div>
+{% bootstrap_javascript %}
+</body>
+</html>
