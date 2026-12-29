@@ -173,4 +173,4 @@ PASSWORD_HASHERS = [
 # Configuración de archivos estáticos y base de datos en producción (Railway)
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 if os.environ.get('DATABASE_URL'):
-    DATABASES['default'] = dj_database_url.config(conn_max_age=60, ssl_require=True)
+    DATABASES['default'] = dj_database_url.config(conn_max_age=60, ssl_require=False)
