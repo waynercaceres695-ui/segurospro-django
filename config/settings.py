@@ -205,3 +205,21 @@ if os.environ.get('BREVO_API_KEY'):
     DEFAULT_FROM_EMAIL = 'SegurosPro <waynercaceres695@gmail.com>'
 else:
     MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
+
+
+# Almacenamiento permanente de archivos multimedia (Logos y PDFs) en Cloudinary
+if os.environ.get('CLOUDINARY_CLOUD_NAME'):
+    INSTALLED_APPS = ['cloudinary_storage'] + list(INSTALLED_APPS) + ['cloudinary']
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME'),
+        'API_KEY': os.environ.get('CLOUDINARY_API_KEY'),
+        'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET'),
+    }
+    STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
