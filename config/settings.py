@@ -196,22 +196,12 @@ if not DEBUG:
 
 
 
-# Configuración de envío de correos (Django 6.1 MAILERS)
-if os.environ.get('EMAIL_HOST_USER') and os.environ.get('EMAIL_HOST_PASSWORD'):
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-            'HOST': 'https://gmail.com',
-            'PORT': 587,
-            'USE_TLS': True,
-            'USER': os.environ.get('EMAIL_HOST_USER'),
-            'PASSWORD': os.environ.get('EMAIL_HOST_PASSWORD'),
-        }
-    }
-    DEFAULT_FROM_EMAIL = f"SegurosPro <{os.environ.get('EMAIL_HOST_USER')}>"
+
+# Configuración de envío de correos por API HTTPS (Brevo)
+if os.environ.get('BREVO_API_KEY'):
+    INSTALLED_APPS += ['anymail']
+    ANYMAIL = {'BREVO_API_KEY': os.environ.get('BREVO_API_KEY')}
+    MAILERS = {'default': {'BACKEND': 'anymail.backends.brevo.EmailBackend'}}
+    DEFAULT_FROM_EMAIL = 'SegurosPro <waynercaceres695@gmail.com>'
 else:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-        }
-    }
+    MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
