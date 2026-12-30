@@ -6,7 +6,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('control-interno-segurospro/', admin.site.urls),
     path('', include('seguros.urls')),
 ]
 

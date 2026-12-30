@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import AseguradoraForm, ClienteForm, PagoForm, PolizaForm, SiniestroForm
+from .forms import ResetClaveAdminForm, RegistroPersonalForm, AseguradoraForm, ClienteForm, PagoForm, PolizaForm, SiniestroForm
 from .models import Aseguradora, Cliente, Cuota, Pago, Poliza, Siniestro
 
 def clientes_cumpleanos(rango='hoy'):
@@ -425,4 +425,70 @@ def recibo_pago(request, pk):
     return render(request, 'seguros/recibo_pago.html', {
         'pago': pago,
         'codigo_verificacion': codigo_verificacion,
+    })
+
+
+@login_required
+def lista_personal(request):
+    if not request.user.is_superuser:
+        messages.error(request, 'Acceso restringido solo a administradores.')
+        return redirect('dashboard')
+    from django.contrib.auth.models import User
+    usuarios = User.objects.all().order_by('-is_superuser', 'username')
+    return render(request, 'seguros/lista_personal.html', {'usuarios': usuarios})
+
+@login_required
+def crear_personal(request):
+    if not request.user.is_superuser:
+        messages.error(request, 'Acceso restringido solo a administradores.')
+        return redirect('dashboard')
+    from django.contrib.auth.models import Group, Permission
+    form = RegistroPersonalForm(request.POST or None)
+    if form.is_valid():
+        user = form.save(commit=False)
+        user.set_password(form.cleaned_data['password'])
+        rol = form.cleaned_data['rol']
+        user.is_superuser = (rol == 'ADMIN')
+        user.is_staff = (rol == 'ADMIN')
+        user.save()
+        if rol == 'SOLO_VISTA':
+            grupo, _ = Group.objects.get_or_create(name='Solo Vista')
+            perms = Permission.objects.filter(content_type__app_label='seguros', codename__startswith='view_')
+            grupo.permissions.set(perms)
+            user.groups.add(grupo)
+        messages.success(request, f'Usuario {user.username} registrado correctamente.')
+        return redirect('lista_personal')
+    return render(request, 'seguros/formulario.html', {'form': form, 'titulo': 'Registrar Personal', 'volver': 'lista_personal'})
+
+@login_required
+def toggle_personal(request, pk):
+    if not request.user.is_superuser:
+        return redirect('dashboard')
+    from django.contrib.auth.models import User
+    u = get_object_or_404(User, pk=pk)
+    if u != request.user:
+        u.is_active = not u.is_active
+        u.save(update_fields=['is_active'])
+        estado_txt = 'activado' if u.is_active else 'desactivado'
+        messages.info(request, f'Usuario {u.username} {estado_txt}.')
+    return redirect('lista_personal')
+
+
+@login_required
+def resetear_clave_personal(request, pk):
+    if not request.user.is_superuser:
+        messages.error(request, 'Acceso restringido solo a administradores.')
+        return redirect('dashboard')
+    from django.contrib.auth.models import User
+    u = get_object_or_404(User, pk=pk)
+    form = ResetClaveAdminForm(request.POST or None)
+    if form.is_valid():
+        u.set_password(form.cleaned_data['nueva_clave'])
+        u.save(update_fields=['password'])
+        messages.success(request, f'Contraseña actualizada correctamente para {u.username}.')
+        return redirect('lista_personal')
+    return render(request, 'seguros/formulario.html', {
+        'form': form,
+        'titulo': f'Asignar nueva clave a: {u.username}',
+        'volver': 'lista_personal',
     })

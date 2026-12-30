@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django import forms
+from django.contrib.auth.models import User
 from .models import Aseguradora, Cliente, Poliza, Pago, Siniestro
 
 class EstiloBootstrapMixin:
@@ -86,3 +87,34 @@ class SiniestroForm(EstiloBootstrapMixin, forms.ModelForm):
             'fecha_ocurrencia': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'descripcion': forms.Textarea(attrs={'rows': 3}),
         }
+
+
+class RegistroPersonalForm(EstiloBootstrapMixin, forms.ModelForm):
+    ROLES = [
+        ('ADMIN', 'Administrador (Acceso total)'),
+        ('OPERADOR', 'Operador (Crear y editar registros)'),
+        ('SOLO_VISTA', 'Solo Vista / Auditor (Solo lectura)'),
+    ]
+    password = forms.CharField(label="Contraseña inicial", widget=forms.PasswordInput)
+    rol = forms.ChoiceField(label="Perfil / Nivel de acceso", choices=ROLES)
+
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'last_name', 'email']
+        labels = {
+            'username': 'Usuario de acceso',
+            'first_name': 'Nombre',
+            'last_name': 'Apellido',
+            'email': 'Correo electrónico (para recuperar clave)',
+        }
+
+
+class ResetClaveAdminForm(EstiloBootstrapMixin, forms.Form):
+    nueva_clave = forms.CharField(label="Nueva contraseña temporal", widget=forms.PasswordInput, min_length=6)
+    confirmar_clave = forms.CharField(label="Confirmar nueva contraseña", widget=forms.PasswordInput, min_length=6)
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get('nueva_clave') != datos.get('confirmar_clave'):
+            self.add_error('confirmar_clave', 'Las contraseñas no coinciden.')
+        return datos

@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django_bootstrap5',
     'seguros',
     'axes',
+    'simple_history',
 ]
 
 
@@ -55,6 +56,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'axes.middleware.AxesMiddleware',
+    'simple_history.middleware.HistoryRequestMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -174,3 +176,42 @@ PASSWORD_HASHERS = [
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 if os.environ.get('DATABASE_URL'):
     DATABASES['default'] = dj_database_url.config(conn_max_age=60, ssl_require=False)
+
+
+# Cierre automático de sesión tras 15 minutos de inactividad
+SESSION_COOKIE_AGE = 900
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# Endurecimiento de seguridad HTTP en producción (DEBUG = False)
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+
+
+# Configuración de envío de correos (Django 6.1 MAILERS)
+if os.environ.get('EMAIL_HOST_USER') and os.environ.get('EMAIL_HOST_PASSWORD'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'HOST': 'https://gmail.com',
+            'PORT': 587,
+            'USE_TLS': True,
+            'USER': os.environ.get('EMAIL_HOST_USER'),
+            'PASSWORD': os.environ.get('EMAIL_HOST_PASSWORD'),
+        }
+    }
+    DEFAULT_FROM_EMAIL = f"SegurosPro <{os.environ.get('EMAIL_HOST_USER')}>"
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        }
+    }

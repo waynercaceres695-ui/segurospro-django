@@ -1,3 +1,4 @@
+from simple_history.models import HistoricalRecords
 import calendar
 from datetime import date
 from decimal import Decimal, ROUND_DOWN
@@ -23,6 +24,7 @@ class Cliente(models.Model):
     email = models.EmailField(unique=True)
     direccion = models.TextField(blank=True)
     fecha_registro = models.DateTimeField(auto_now_add=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"{self.nombre} {self.apellido}".strip() + f" ({self.cedula})"
@@ -76,6 +78,7 @@ class Poliza(models.Model):
     )
     estado = models.CharField(max_length=15, choices=ESTADOS, default='ACTIVA')
     documento_pdf = models.FileField('Póliza Digital (PDF)', upload_to='polizas_docs/', blank=True, null=True)
+    history = HistoricalRecords()
 
     @property
     def monto_impuesto(self):
@@ -133,6 +136,7 @@ class Pago(models.Model):
     referencia = models.CharField(max_length=100, blank=True)
     tasa_bcv = models.DecimalField('Tasa BCV (Bs/$)', max_digits=12, decimal_places=4, blank=True, null=True)
     monto_bs = models.DecimalField('Monto en Bolívares (Bs.)', max_digits=16, decimal_places=2, blank=True, null=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"Pago {self.monto} - Póliza {self.poliza.numero_poliza}"
@@ -153,6 +157,7 @@ class Siniestro(models.Model):
     monto_reclamado = models.DecimalField(max_digits=12, decimal_places=2)
     indemnizado = models.BooleanField(default=False)
     soporte = models.FileField('Soporte / Foto / Informe', upload_to='siniestros_docs/', blank=True, null=True)
+    history = HistoricalRecords()
 
     def __str__(self):
         return f"Siniestro #{self.id} - {self.poliza.numero_poliza}"
