@@ -41,6 +41,20 @@ class PolizaForm(EstiloBootstrapMixin, forms.ModelForm):
             'fecha_vencimiento': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
         }
 
+    def clean(self):
+        datos = super().clean()
+        inicio = datos.get('fecha_inicio')
+        fin = datos.get('fecha_vencimiento')
+        forma = datos.get('forma_pago')
+        if inicio and fin:
+            if fin <= inicio:
+                self.add_error('fecha_vencimiento', 'La fecha de vencimiento debe ser posterior a la fecha de inicio.')
+            dias = (fin - inicio).days
+            minimos = {'ANUAL': 300, 'SEMESTRAL': 180, 'TRIMESTRAL': 270}
+            if forma in minimos and dias < minimos[forma]:
+                self.add_error('fecha_vencimiento', f'Para pago {forma.lower()}, la vigencia debe cubrir al menos {minimos[forma]} días (1 año recomendado).')
+        return datos
+
 class PagoForm(EstiloBootstrapMixin, forms.ModelForm):
     class Meta:
         model = Pago
