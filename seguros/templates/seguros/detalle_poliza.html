@@ -1,26 +1,31 @@
 {% extends 'seguros/base.html' %}
 {% block content %}
 <div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <strong>Póliza {{ poliza.numero_poliza }} — {{ poliza.cliente }}</strong>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'renovar_poliza' poliza.pk %}" class="btn btn-outline-primary btn-sm">🔄 Renovar</a>
             <a href="{% url 'editar_poliza' poliza.pk %}" class="btn btn-outline-secondary btn-sm">✏️ Editar</a>
-            <a href="{% url 'reporte_poliza' poliza.pk %}" class="btn btn-outline-dark btn-sm">🖨️ Imprimir Estado</a>
+            <a href="{% url 'reporte_poliza' poliza.pk %}" class="btn btn-outline-dark btn-sm">🖨️ Estado de Cuenta</a>
             <a href="{% url 'registrar_pago' %}?poliza={{ poliza.pk }}" class="btn btn-success btn-sm">+ Registrar Pago</a>
         </div>
     </div>
     <div class="card-body d-flex justify-content-between align-items-center">
         <div>
-            <p class="mb-1"><strong>Aseguradora:</strong> {{ poliza.aseguradora.nombre }} | <strong>Ramo:</strong> {{ poliza.get_ramo_display }}</p>
-            <p class="mb-0"><strong>Vigencia:</strong> {{ poliza.fecha_inicio }} al {{ poliza.fecha_vencimiento }} | <strong>Prima base:</strong> ${{ poliza.prima_anual }} | <strong>Impuesto ({{ poliza.porcentaje_impuesto }}%):</strong> ${{ poliza.monto_impuesto }} | <strong>Total:</strong> ${{ poliza.prima_total }}</p>
+            <p class="mb-1"><strong>Aseguradora:</strong> {{ poliza.aseguradora.nombre }} | <strong>Ramo:</strong> {{ poliza.get_ramo_display }} | <strong>Estado:</strong> {{ poliza.get_estado_display }}</p>
+            <p class="mb-1"><strong>Vigencia:</strong> {{ poliza.fecha_inicio }} al {{ poliza.fecha_vencimiento }} | <strong>Prima base:</strong> ${{ poliza.prima_anual }} | <strong>Impuesto ({{ poliza.porcentaje_impuesto }}%):</strong> ${{ poliza.monto_impuesto }} | <strong>Total:</strong> ${{ poliza.prima_total }}</p>
+            {% if poliza.documento_pdf %}
+                <p class="mb-0 mt-2"><a href="{{ poliza.documento_pdf.url }}" target="_blank" class="btn btn-sm btn-outline-info">📄 Ver Póliza Digital (PDF)</a></p>
+            {% endif %}
         </div>
         {% if poliza.aseguradora.logo %}
             <img src="{{ poliza.aseguradora.logo.url }}" alt="{{ poliza.aseguradora.nombre }}" style="height: 85px; object-fit: contain;">
         {% endif %}
     </div>
 </div>
+
 <h5>Plan de Cuotas</h5>
-<div class="card"><table class="table mb-0">
+<div class="card mb-4"><table class="table mb-0">
     <thead><tr><th>Cuota #</th><th>Vencimiento</th><th>Monto</th><th>Estado</th></tr></thead>
     <tbody>
     {% for c in cuotas %}
@@ -31,5 +36,23 @@
     {% endfor %}
     </tbody>
 </table></div>
-{% endblock %}
 
+<h5>Pagos Registrados</h5>
+<div class="card"><table class="table align-middle mb-0">
+    <thead><tr><th>Fecha</th><th>Cuota</th><th>Monto ($)</th><th>Tasa BCV / Bs.</th><th>Referencia</th><th>Comprobante</th></tr></thead>
+    <tbody>
+    {% for pg in pagos %}
+        <tr>
+            <td>{{ pg.fecha_pago|date:"d/m/Y" }}</td>
+            <td>{% if pg.cuota %}Cuota #{{ pg.cuota.numero }}{% else %}General{% endif %}</td>
+            <td><strong>${{ pg.monto }}</strong></td>
+            <td>{% if pg.tasa_bcv %}Tasa {{ pg.tasa_bcv }} — Bs. {{ pg.monto_bs }}{% else %}<span class="text-muted small">Divisas</span>{% endif %}</td>
+            <td>{{ pg.referencia|default:"—" }}</td>
+            <td><a href="{% url 'recibo_pago' pg.pk %}" class="btn btn-sm btn-outline-dark">🧾 Recibo</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-center py-3 text-muted">Aún no hay pagos abonados a esta póliza.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

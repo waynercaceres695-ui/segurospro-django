@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django import forms
 from .models import Aseguradora, Cliente, Poliza, Pago, Siniestro
 
@@ -32,7 +33,7 @@ class PolizaForm(EstiloBootstrapMixin, forms.ModelForm):
         fields = [
             'numero_poliza', 'cliente', 'aseguradora', 'ramo',
             'forma_pago', 'fecha_inicio', 'fecha_vencimiento',
-            'prima_anual', 'porcentaje_impuesto', 'estado'
+            'prima_anual', 'porcentaje_impuesto', 'estado', 'documento_pdf'
         ]
         widgets = {
             'fecha_inicio': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
@@ -42,9 +43,11 @@ class PolizaForm(EstiloBootstrapMixin, forms.ModelForm):
 class PagoForm(EstiloBootstrapMixin, forms.ModelForm):
     class Meta:
         model = Pago
-        fields = ['cuota', 'fecha_pago', 'monto', 'referencia']
+        fields = ['cuota', 'fecha_pago', 'monto', 'tasa_bcv', 'monto_bs', 'referencia']
         widgets = {
             'fecha_pago': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'tasa_bcv': forms.NumberInput(attrs={'step': '0.0001', 'placeholder': 'Opcional si paga en Bs.'}),
+            'monto_bs': forms.NumberInput(attrs={'step': '0.01', 'placeholder': 'Se calcula solo si pones tasa'}),
         }
 
     def __init__(self, *args, poliza, **kwargs):
@@ -64,19 +67,22 @@ class PagoForm(EstiloBootstrapMixin, forms.ModelForm):
     def clean(self):
         datos = super().clean()
         cuota, monto = datos.get('cuota'), datos.get('monto')
+        tasa, bs = datos.get('tasa_bcv'), datos.get('monto_bs')
+
         if cuota and monto is not None:
             if monto <= 0:
                 self.add_error('monto', 'El monto debe ser mayor que cero.')
             elif monto > self.saldo(cuota):
                 self.add_error('monto', f'El monto supera el saldo de la cuota (${self.saldo(cuota)}).')
+            elif tasa and not bs:
+                datos['monto_bs'] = (monto * tasa).quantize(Decimal('0.01'))
         return datos
 
 class SiniestroForm(EstiloBootstrapMixin, forms.ModelForm):
     class Meta:
         model = Siniestro
-        fields = ['poliza', 'tipo', 'nombre_afectado', 'apellido_afectado', 'fecha_ocurrencia', 'descripcion', 'monto_reclamado', 'indemnizado']
+        fields = ['poliza', 'tipo', 'nombre_afectado', 'apellido_afectado', 'fecha_ocurrencia', 'descripcion', 'monto_reclamado', 'indemnizado', 'soporte']
         widgets = {
             'fecha_ocurrencia': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'descripcion': forms.Textarea(attrs={'rows': 3}),
         }
-

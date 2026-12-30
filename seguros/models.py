@@ -75,6 +75,7 @@ class Poliza(models.Model):
         help_text="Ej. 16.00 para IVA o 0.00 si está exenta",
     )
     estado = models.CharField(max_length=15, choices=ESTADOS, default='ACTIVA')
+    documento_pdf = models.FileField('Póliza Digital (PDF)', upload_to='polizas_docs/', blank=True, null=True)
 
     @property
     def monto_impuesto(self):
@@ -130,6 +131,8 @@ class Pago(models.Model):
     fecha_pago = models.DateField()
     monto = models.DecimalField(max_digits=12, decimal_places=2)
     referencia = models.CharField(max_length=100, blank=True)
+    tasa_bcv = models.DecimalField('Tasa BCV (Bs/$)', max_digits=12, decimal_places=4, blank=True, null=True)
+    monto_bs = models.DecimalField('Monto en Bolívares (Bs.)', max_digits=16, decimal_places=2, blank=True, null=True)
 
     def __str__(self):
         return f"Pago {self.monto} - Póliza {self.poliza.numero_poliza}"
@@ -149,6 +152,7 @@ class Siniestro(models.Model):
     descripcion = models.TextField()
     monto_reclamado = models.DecimalField(max_digits=12, decimal_places=2)
     indemnizado = models.BooleanField(default=False)
+    soporte = models.FileField('Soporte / Foto / Informe', upload_to='siniestros_docs/', blank=True, null=True)
 
     def __str__(self):
         return f"Siniestro #{self.id} - {self.poliza.numero_poliza}"

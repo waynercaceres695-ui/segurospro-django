@@ -22,6 +22,7 @@ urlpatterns = [
     path('polizas/nueva/', views.crear_poliza, name='crear_poliza'),
     path('polizas/<int:pk>/', views.detalle_poliza, name='detalle_poliza'),
     path('polizas/<int:pk>/editar/', views.editar_poliza, name='editar_poliza'),
+    path('polizas/<int:pk>/renovar/', views.renovar_poliza, name='renovar_poliza'),
 
     path('pagos/nuevo/', views.registrar_pago, name='registrar_pago'),
 

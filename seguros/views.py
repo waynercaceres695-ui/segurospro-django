@@ -1,3 +1,5 @@
+import hashlib
+from django.conf import settings
 from datetime import date, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -118,7 +120,7 @@ def lista_polizas(request):
 
 @login_required
 def crear_poliza(request):
-    form = PolizaForm(request.POST or None)
+    form = PolizaForm(request.POST or None, request.FILES or None)
     if form.is_valid():
         poliza = form.save()
         poliza.generar_cuotas()
@@ -136,7 +138,7 @@ def detalle_poliza(request, pk):
 @login_required
 def editar_poliza(request, pk):
     poliza = get_object_or_404(Poliza, pk=pk)
-    form = PolizaForm(request.POST or None, instance=poliza)
+    form = PolizaForm(request.POST or None, request.FILES or None, instance=poliza)
     if form.is_valid():
         campos_financieros = {'prima_anual', 'porcentaje_impuesto', 'forma_pago', 'fecha_inicio'}
         cambio_financiero = bool(campos_financieros.intersection(form.changed_data))
@@ -173,7 +175,7 @@ def lista_siniestros(request):
 
 @login_required
 def crear_siniestro(request):
-    form = SiniestroForm(request.POST or None)
+    form = SiniestroForm(request.POST or None, request.FILES or None)
     if form.is_valid():
         form.save()
         messages.success(request, 'Siniestro reportado correctamente.')
@@ -183,7 +185,7 @@ def crear_siniestro(request):
 @login_required
 def editar_siniestro(request, pk):
     siniestro = get_object_or_404(Siniestro, pk=pk)
-    form = SiniestroForm(request.POST or None, instance=siniestro)
+    form = SiniestroForm(request.POST or None, request.FILES or None, instance=siniestro)
     if form.is_valid():
         form.save()
         messages.success(request, f'Siniestro #{siniestro.id} actualizado.')
@@ -256,7 +258,7 @@ def lista_polizas(request):
 
 @login_required
 def crear_poliza(request):
-    form = PolizaForm(request.POST or None)
+    form = PolizaForm(request.POST or None, request.FILES or None)
     if form.is_valid():
         poliza = form.save()
         poliza.generar_cuotas()
@@ -274,7 +276,7 @@ def detalle_poliza(request, pk):
 @login_required
 def editar_poliza(request, pk):
     poliza = get_object_or_404(Poliza, pk=pk)
-    form = PolizaForm(request.POST or None, instance=poliza)
+    form = PolizaForm(request.POST or None, request.FILES or None, instance=poliza)
     if form.is_valid():
         campos_financieros = {'prima_anual', 'porcentaje_impuesto', 'forma_pago', 'fecha_inicio'}
         cambio_financiero = bool(campos_financieros.intersection(form.changed_data))
@@ -311,7 +313,7 @@ def lista_siniestros(request):
 
 @login_required
 def crear_siniestro(request):
-    form = SiniestroForm(request.POST or None)
+    form = SiniestroForm(request.POST or None, request.FILES or None)
     if form.is_valid():
         form.save()
         messages.success(request, 'Siniestro reportado correctamente.')
@@ -321,7 +323,7 @@ def crear_siniestro(request):
 @login_required
 def editar_siniestro(request, pk):
     siniestro = get_object_or_404(Siniestro, pk=pk)
-    form = SiniestroForm(request.POST or None, instance=siniestro)
+    form = SiniestroForm(request.POST or None, request.FILES or None, instance=siniestro)
     if form.is_valid():
         form.save()
         messages.success(request, f'Siniestro #{siniestro.id} actualizado.')
@@ -380,3 +382,47 @@ def ver_cumpleanos(request, cumple_id, cliente_pk):
         request.session['cumples_vistos'] = vistos
         request.session.modified = True
     return redirect('detalle_cliente', pk=cliente_pk)
+
+
+@login_required
+def renovar_poliza(request, pk):
+    from .models import sumar_meses
+    anterior = get_object_or_404(Poliza, pk=pk)
+    nueva_inicio = anterior.fecha_vencimiento
+    nueva_fin = sumar_meses(nueva_inicio, 12)
+    datos_iniciales = {
+        'numero_poliza': f"{anterior.numero_poliza}-R",
+        'cliente': anterior.cliente,
+        'aseguradora': anterior.aseguradora,
+        'ramo': anterior.ramo,
+        'forma_pago': anterior.forma_pago,
+        'fecha_inicio': nueva_inicio,
+        'fecha_vencimiento': nueva_fin,
+        'prima_anual': anterior.prima_anual,
+        'porcentaje_impuesto': anterior.porcentaje_impuesto,
+        'estado': 'ACTIVA',
+    }
+    form = PolizaForm(request.POST or None, request.FILES or None, initial=datos_iniciales)
+    if form.is_valid():
+        nueva = form.save()
+        nueva.generar_cuotas()
+        if anterior.estado == 'ACTIVA':
+            anterior.estado = 'VENCIDA'
+            anterior.save(update_fields=['estado'])
+        messages.success(request, f'Póliza renovada como {nueva.numero_poliza} con sus nuevas cuotas.')
+        return redirect('detalle_poliza', pk=nueva.pk)
+    return render(request, 'seguros/formulario.html', {
+        'form': form,
+        'titulo': f'Renovar Póliza {anterior.numero_poliza}',
+        'volver': 'lista_polizas',
+    })
+
+@login_required
+def recibo_pago(request, pk):
+    pago = get_object_or_404(Pago.objects.select_related('poliza', 'poliza__cliente', 'poliza__aseguradora', 'cuota'), pk=pk)
+    cadena = f"{pago.id}|{pago.poliza.numero_poliza}|{pago.monto}|{pago.fecha_pago}|{settings.SECRET_KEY}"
+    codigo_verificacion = hashlib.sha256(cadena.encode('utf-8')).hexdigest()[:16].upper()
+    return render(request, 'seguros/recibo_pago.html', {
+        'pago': pago,
+        'codigo_verificacion': codigo_verificacion,
+    })

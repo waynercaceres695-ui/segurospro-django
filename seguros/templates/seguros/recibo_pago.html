@@ -1,0 +1,29 @@
+{% extends 'seguros/base_reporte.html' %}
+{% block titulo_reporte %}Recibo de Pago #{{ pago.id|stringformat:"05d" }}{% endblock %}
+{% block contenido_reporte %}
+<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+    <div>
+        <h5 class="mb-1">Comprobante de Abono — Póliza {{ pago.poliza.numero_poliza }}</h5>
+        <p class="mb-0 text-muted small"><strong>Cliente:</strong> {{ pago.poliza.cliente.nombre }} {{ pago.poliza.cliente.apellido }} ({{ pago.poliza.cliente.cedula }})</p>
+    </div>
+    {% if pago.poliza.aseguradora.logo %}
+        <img src="{{ pago.poliza.aseguradora.logo.url }}" alt="{{ pago.poliza.aseguradora.nombre }}" style="height: 65px; object-fit: contain;">
+    {% endif %}
+</div>
+
+<table class="table table-bordered">
+    <tr><th style="width: 35%;">Aseguradora / Ramo</th><td>{{ pago.poliza.aseguradora.nombre }} — {{ pago.poliza.get_ramo_display }}</td></tr>
+    <tr><th>Fecha de Pago</th><td>{{ pago.fecha_pago|date:"d/m/Y" }}</td></tr>
+    <tr><th>Concepto</th><td>{% if pago.cuota %}Abono a Cuota #{{ pago.cuota.numero }} (Venc. {{ pago.cuota.fecha_vencimiento|date:"d/m/Y" }}){% else %}Abono a Póliza{% endif %}</td></tr>
+    <tr><th>Referencia / Operación</th><td>{{ pago.referencia|default:"No especificada" }}</td></tr>
+    <tr><th>Monto Recibido (Divisas)</th><td><h5 class="mb-0 text-success">${{ pago.monto }}</h5></td></tr>
+    {% if pago.tasa_bcv %}
+    <tr><th>Equivalente en Bolívares</th><td><strong>Bs. {{ pago.monto_bs }}</strong> <span class="text-muted small">(Tasa BCV: {{ pago.tasa_bcv }} Bs/$)</span></td></tr>
+    {% endif %}
+</table>
+
+<div class="mt-4 pt-3 border-top d-flex justify-content-between text-muted small">
+    <span>Recibo válido emitido por SegurosPro.</span>
+    <span><strong>Verificación SHA-256:</strong> <code>{{ codigo_verificacion }}</code></span>
+</div>
+{% endblock %}

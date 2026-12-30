@@ -5,7 +5,7 @@
     <a href="{% url 'crear_siniestro' %}" class="btn btn-primary">+ Reportar Siniestro</a>
 </div>
 <div class="card"><table class="table table-striped align-middle mb-0">
-    <thead><tr><th>Póliza</th><th>Titular</th><th>Aseguradora</th><th>Tipo</th><th>Afectado</th><th>Fecha</th><th>Monto</th><th>Indemnizado</th><th></th></tr></thead>
+    <thead><tr><th>Póliza</th><th>Titular</th><th>Aseguradora</th><th>Tipo</th><th>Afectado</th><th>Fecha</th><th>Monto</th><th>Indemnizado</th><th>Soporte</th><th></th></tr></thead>
     <tbody>
     {% for s in siniestros %}
         <tr>
@@ -22,6 +22,7 @@
             <td>{{ s.fecha_ocurrencia|date:"d/m/Y" }}</td>
             <td>${{ s.monto_reclamado }}</td>
             <td>{% if s.indemnizado %}<span class="badge bg-success">Sí</span>{% else %}<span class="badge bg-warning text-dark">Pendiente</span>{% endif %}</td>
+            <td>{% if s.soporte %}<a href="{{ s.soporte.url }}" target="_blank" class="btn btn-sm btn-outline-info">📎 Ver</a>{% else %}—{% endif %}</td>
             <td><a href="{% url 'editar_siniestro' s.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a></td>
         </tr>
     {% empty %}
