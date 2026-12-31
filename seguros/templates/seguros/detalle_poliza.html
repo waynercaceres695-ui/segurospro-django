@@ -4,9 +4,9 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <strong>Póliza {{ poliza.numero_poliza }} — {{ poliza.cliente }}</strong>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'renovar_poliza' poliza.pk %}" class="btn btn-outline-primary btn-sm">🔄 Renovar</a>
-            <a href="{% url 'editar_poliza' poliza.pk %}" class="btn btn-outline-secondary btn-sm">✏️ Editar</a>
-            <a href="{% url 'reporte_poliza' poliza.pk %}" class="btn btn-outline-dark btn-sm">🖨️ Estado de Cuenta</a>
+            <a href="{% url 'renovar_poliza' poliza.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-repeat me-1"></i> Renovar</a>
+            <a href="{% url 'editar_poliza' poliza.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil-square me-1"></i> Editar</a>
+            <a href="{% url 'reporte_poliza' poliza.pk %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer me-1"></i> Estado de Cuenta</a>
             <a href="{% url 'registrar_pago' %}?poliza={{ poliza.pk }}" class="btn btn-success btn-sm">+ Registrar Pago</a>
         </div>
     </div>
@@ -15,7 +15,7 @@
             <p class="mb-1"><strong>Aseguradora:</strong> {{ poliza.aseguradora.nombre }} | <strong>Ramo:</strong> {{ poliza.get_ramo_display }} | <strong>Estado:</strong> {{ poliza.get_estado_display }}</p>
             <p class="mb-1"><strong>Vigencia:</strong> {{ poliza.fecha_inicio }} al {{ poliza.fecha_vencimiento }} | <strong>Prima base:</strong> ${{ poliza.prima_anual }} | <strong>Impuesto ({{ poliza.porcentaje_impuesto }}%):</strong> ${{ poliza.monto_impuesto }} | <strong>Total:</strong> ${{ poliza.prima_total }}</p>
             {% if poliza.documento_pdf %}
-                <p class="mb-0 mt-2"><a href="{{ poliza.documento_pdf.url }}" target="_blank" class="btn btn-sm btn-outline-info">📄 Ver Póliza Digital (PDF)</a></p>
+                <p class="mb-0 mt-2"><a href="{{ poliza.documento_pdf.url }}" target="_blank" class="btn btn-sm btn-outline-info"><i class="bi bi-file-earmark-pdf me-1"></i> Ver Póliza (PDF)</a></p>
             {% endif %}
         </div>
         {% if poliza.aseguradora.logo %}
@@ -48,7 +48,7 @@
             <td><strong>${{ pg.monto }}</strong></td>
             <td>{% if pg.tasa_bcv %}Tasa {{ pg.tasa_bcv }} — Bs. {{ pg.monto_bs }}{% else %}<span class="text-muted small">Divisas</span>{% endif %}</td>
             <td>{{ pg.referencia|default:"—" }}</td>
-            <td><a href="{% url 'recibo_pago' pg.pk %}" class="btn btn-sm btn-outline-dark">🧾 Recibo</a></td>
+            <td><a href="{% url 'recibo_pago' pg.pk %}" class="btn btn-sm btn-outline-dark"><i class="bi bi-receipt me-1"></i> Recibo</a></td>
         </tr>
     {% empty %}
         <tr><td colspan="6" class="text-center py-3 text-muted">Aún no hay pagos abonados a esta póliza.</td></tr>
