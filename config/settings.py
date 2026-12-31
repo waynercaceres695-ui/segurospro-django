@@ -28,7 +28,6 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-clave-local-desarroll
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = ['*']
-CSRF_TRUSTED_ORIGINS = ['https://*.up.railway.app']
 
 
 # Application definition
@@ -225,3 +224,10 @@ LOGGING = {
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'root': {'handlers': ['console'], 'level': 'ERROR'},
 }
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://web-production-679a38db.up.railway.app',
+    'https://web-production-d39875c6.up.railway.app',
+    'https://*.up.railway.app',
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
