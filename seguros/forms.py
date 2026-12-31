@@ -132,3 +132,22 @@ class ResetClaveAdminForm(EstiloBootstrapMixin, forms.Form):
         if datos.get('nueva_clave') != datos.get('confirmar_clave'):
             self.add_error('confirmar_clave', 'Las contraseñas no coinciden.')
         return datos
+
+
+class EditarPersonalForm(EstiloBootstrapMixin, forms.ModelForm):
+    ROLES = [
+        ('ADMIN', 'Administrador (Acceso total)'),
+        ('OPERADOR', 'Operador (Crear y editar registros)'),
+        ('SOLO_VISTA', 'Solo Vista / Auditor (Solo lectura)'),
+    ]
+    rol = forms.ChoiceField(label="Perfil / Nivel de acceso", choices=ROLES)
+
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'last_name', 'email']
+        labels = {
+            'username': 'Usuario de acceso',
+            'first_name': 'Nombre',
+            'last_name': 'Apellido',
+            'email': 'Correo electrónico',
+        }

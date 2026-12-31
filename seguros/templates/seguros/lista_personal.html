@@ -19,6 +19,7 @@
             </td>
             <td>{% if u.is_active %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-danger">Inactivo</span>{% endif %}</td>
             <td class="text-end">
+                <a href="{% url 'editar_personal' u.pk %}" class="btn btn-sm btn-outline-primary">✏️ Editar</a>
                 <a href="{% url 'resetear_clave_personal' u.pk %}" class="btn btn-sm btn-outline-warning text-dark">🔑 Clave</a>
                 {% if u != request.user %}
                     <a href="{% url 'toggle_personal' u.pk %}" class="btn btn-sm btn-outline-secondary">

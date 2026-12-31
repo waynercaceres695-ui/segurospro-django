@@ -58,6 +58,7 @@ urlpatterns = [
     path('personal/', views.lista_personal, name='lista_personal'),
     path('personal/nuevo/', views.crear_personal, name='crear_personal'),
     path('personal/<int:pk>/estado/', views.toggle_personal, name='toggle_personal'),
+    path('personal/<int:pk>/editar/', views.editar_personal, name='editar_personal'),
     path('personal/<int:pk>/clave/', views.resetear_clave_personal, name='resetear_clave_personal'),
 
     # Reportes imprimibles

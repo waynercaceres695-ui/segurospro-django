@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ResetClaveAdminForm, RegistroPersonalForm, AseguradoraForm, ClienteForm, PagoForm, PolizaForm, SiniestroForm
+from .forms import EditarPersonalForm, ResetClaveAdminForm, RegistroPersonalForm, AseguradoraForm, ClienteForm, PagoForm, PolizaForm, SiniestroForm
 from .models import Aseguradora, Cliente, Cuota, Pago, Poliza, Siniestro
 
 def clientes_cumpleanos(rango='hoy'):
@@ -490,5 +490,46 @@ def resetear_clave_personal(request, pk):
     return render(request, 'seguros/formulario.html', {
         'form': form,
         'titulo': f'Asignar nueva clave a: {u.username}',
+        'volver': 'lista_personal',
+    })
+
+
+@login_required
+def editar_personal(request, pk):
+    if not request.user.is_superuser:
+        messages.error(request, 'Acceso restringido solo a administradores.')
+        return redirect('dashboard')
+    from django.contrib.auth.models import User, Group, Permission
+    u = get_object_or_404(User, pk=pk)
+
+    if u.is_superuser:
+        rol_actual = 'ADMIN'
+    elif u.groups.filter(name='Solo Vista').exists():
+        rol_actual = 'SOLO_VISTA'
+    else:
+        rol_actual = 'OPERADOR'
+
+    form = EditarPersonalForm(request.POST or None, instance=u, initial={'rol': rol_actual})
+    if form.is_valid():
+        user = form.save(commit=False)
+        rol = form.cleaned_data['rol']
+        user.is_superuser = (rol == 'ADMIN')
+        user.is_staff = (rol == 'ADMIN')
+        user.save()
+
+        grupo, _ = Group.objects.get_or_create(name='Solo Vista')
+        if rol == 'SOLO_VISTA':
+            perms = Permission.objects.filter(content_type__app_label='seguros', codename__startswith='view_')
+            grupo.permissions.set(perms)
+            user.groups.add(grupo)
+        else:
+            user.groups.remove(grupo)
+
+        messages.success(request, f'Datos y permisos actualizados para {user.username}.')
+        return redirect('lista_personal')
+
+    return render(request, 'seguros/formulario.html', {
+        'form': form,
+        'titulo': f'Editar Personal: {u.username}',
         'volver': 'lista_personal',
     })
