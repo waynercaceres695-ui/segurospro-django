@@ -510,6 +510,8 @@ def editar_personal(request, pk):
         rol_actual = 'OPERADOR'
 
     form = EditarPersonalForm(request.POST or None, instance=u, initial={'rol': rol_actual})
+    if u.is_superuser and request.user.pk != 1:
+        form.fields['rol'].disabled = True
     if form.is_valid():
         user = form.save(commit=False)
         rol = form.cleaned_data['rol']
