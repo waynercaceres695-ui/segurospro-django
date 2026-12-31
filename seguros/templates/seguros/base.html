@@ -34,7 +34,23 @@
         .card {
             background-color: rgba(255, 255, 255, 0.92);
         }
-    </style>
+        body::before {
+        content: "";
+        position: fixed;
+        top: 52%; left: 50%;
+        width: 340px; height: 340px;
+        transform: translate(-50%, -50%);
+        background: url('/static/seguros/segurospro_logo.webp') no-repeat center center / contain;
+        opacity: 0.08;
+        pointer-events: none;
+        z-index: 0;
+    }
+    [data-bs-theme="dark"] body::before {
+        background-image: url('/static/seguros/segurospro_logo_dark.png');
+        opacity: 0.14;
+    }
+    main, .container, .container-fluid { position: relative; z-index: 1; }
+</style>
 
 <style>
     /* Micro-animaciones ejecutivas SegurosPro */
@@ -95,12 +111,126 @@
     }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+    (function() {
+        const tema = localStorage.getItem('segurospro-tema') || 'auto';
+        const color = localStorage.getItem('segurospro-color') || '#0d6efd';
+        const real = tema === 'auto'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : tema;
+        document.documentElement.setAttribute('data-bs-theme', real);
+        document.documentElement.style.setProperty('--sp-accent', color);
+    })();
+</script>
+<style>
+    :root { --sp-accent: #0d6efd; }
+    .navbar.bg-primary, .btn-primary, .bg-primary {
+        background-color: var(--sp-accent) !important;
+        border-color: var(--sp-accent) !important;
+    }
+    .btn-outline-primary {
+        color: var(--sp-accent) !important;
+        border-color: var(--sp-accent) !important;
+    }
+    .btn-outline-primary:hover {
+        background-color: var(--sp-accent) !important;
+        color: #ffffff !important;
+    }
+    .text-primary { color: var(--sp-accent) !important; }
+    .color-swatch {
+        width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent;
+        cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .color-swatch:hover { transform: scale(1.15); }
+    .color-swatch.active { border-color: #ffffff; box-shadow: 0 0 0 2px var(--sp-accent); }
+
+    [data-bs-theme="dark"] body { background-color: #121519 !important; }
+    [data-bs-theme="dark"] .card { background-color: #1b2026; border-color: #2b323b; }
+    [data-bs-theme="dark"] .table-light { --bs-table-bg: #232931; --bs-table-color: #cfd6df; }
+    [data-bs-theme="dark"] .bg-light { background-color: #1b2026 !important; }
+    [data-bs-theme="dark"] .text-dark { color: #f1f3f5 !important; }
+</style>
+
+<style id="sp-theme-widget-css">
+    :root { --sp-accent: #0d6efd; }
+    .navbar.bg-primary, .btn-primary, .bg-primary {
+        background-color: var(--sp-accent) !important;
+        border-color: var(--sp-accent) !important;
+    }
+    .btn-outline-primary {
+        color: var(--sp-accent) !important;
+        border-color: var(--sp-accent) !important;
+    }
+    .btn-outline-primary:hover {
+        background-color: var(--sp-accent) !important;
+        color: #ffffff !important;
+    }
+    .text-primary { color: var(--sp-accent) !important; }
+
+    /* Botón flotante con contraste inverso frente al fondo */
+    .sp-fab-tema {
+        position: fixed;
+        bottom: 22px;
+        right: 22px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        z-index: 1060;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        background-color: #1b2026;
+        color: #ffffff;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+        transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .sp-fab-tema:hover { transform: scale(1.08); }
+    [data-bs-theme="dark"] .sp-fab-tema {
+        background-color: #f8f9fa;
+        color: #121519;
+        border-color: rgba(0, 0, 0, 0.25);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Panel emergente y regla de colores */
+    .sp-popover-tema {
+        min-width: 255px;
+        border-radius: 12px;
+        border: 1px solid rgba(128, 128, 128, 0.28);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .sp-regla-colores {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        height: 28px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid rgba(128, 128, 128, 0.35);
+    }
+    .sp-regla-item {
+        border: none;
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.15s ease;
+    }
+    .sp-regla-item:hover { filter: brightness(1.12); }
+    .sp-regla-item.active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 2.5px solid #ffffff;
+        box-shadow: inset 0 0 0 1.5px #000000;
+    }
+</style>
+
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'dashboard' %}">
-            <img src="{% static 'seguros/segurospro_logo.webp' %}" alt="SegurosPro" class="bg-white rounded p-1" style="height: 38px; width: auto;">
+            <img src="{% static 'seguros/segurospro_logo.webp' %}" alt="SegurosPro" class="bg-white rounded p-1" style="height: 58px; width: auto; object-fit: contain;">
             <span>SegurosPro</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal">
@@ -187,6 +317,7 @@
 
                 <!-- Usuario -->
                 {% if user.is_authenticated %}
+                
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">{{ user.username }}</a>
                     <ul class="dropdown-menu dropdown-menu-end shadow">
@@ -213,5 +344,123 @@
     {% block content %}{% endblock %}
 </div>
 {% bootstrap_javascript %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const aplicarTema = (tema) => {
+            const real = tema === 'auto'
+                ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : tema;
+            document.documentElement.setAttribute('data-bs-theme', real);
+            document.querySelectorAll('[data-tema]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tema') === tema);
+            });
+        };
+
+        const aplicarColor = (color) => {
+            document.documentElement.style.setProperty('--sp-accent', color);
+            document.querySelectorAll('[data-color]').forEach(sw => {
+                sw.classList.toggle('active', sw.getAttribute('data-color') === color);
+            });
+        };
+
+        aplicarTema(localStorage.getItem('segurospro-tema') || 'auto');
+        aplicarColor(localStorage.getItem('segurospro-color') || '#0d6efd');
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if ((localStorage.getItem('segurospro-tema') || 'auto') === 'auto') aplicarTema('auto');
+        });
+
+        document.querySelectorAll('[data-tema]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const elegido = btn.getAttribute('data-tema');
+                localStorage.setItem('segurospro-tema', elegido);
+                aplicarTema(elegido);
+            });
+        });
+
+        document.querySelectorAll('[data-color]').forEach(sw => {
+            sw.addEventListener('click', () => {
+                const color = sw.getAttribute('data-color');
+                localStorage.setItem('segurospro-color', color);
+                aplicarColor(color);
+            });
+        });
+    });
+</script>
+
+<!-- Botón flotante emergente de Apariencia y Regla de Colores -->
+<div class="dropup">
+    <button type="button" class="sp-fab-tema" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Personalizar tema y colores">
+        <i class="bi bi-palette-fill"></i>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end p-3 mb-2 sp-popover-tema">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-uppercase text-muted">Modo de Pantalla</span>
+            <span class="badge bg-secondary-subtle text-secondary" id="sp-tema-badge">Auto</span>
+        </div>
+        <div class="btn-group btn-group-sm w-100 mb-3" role="group">
+            <button type="button" class="btn btn-outline-secondary" data-tema="light"><i class="bi bi-sun me-1"></i>Claro</button>
+            <button type="button" class="btn btn-outline-secondary" data-tema="dark"><i class="bi bi-moon-stars me-1"></i>Oscuro</button>
+            <button type="button" class="btn btn-outline-secondary" data-tema="auto"><i class="bi bi-laptop me-1"></i>Auto</button>
+        </div>
+        <div class="small fw-bold text-uppercase text-muted mb-2">Regla de Colores</div>
+        <div class="sp-regla-colores" role="group" aria-label="Regla de colores corporativos">
+            <button type="button" class="sp-regla-item" data-color="#0d6efd" style="background-color: #0d6efd;" title="Azul Ejecutivo"></button>
+            <button type="button" class="sp-regla-item" data-color="#0f766e" style="background-color: #0f766e;" title="Verde Petróleo"></button>
+            <button type="button" class="sp-regla-item" data-color="#15803d" style="background-color: #15803d;" title="Verde Esmeralda"></button>
+            <button type="button" class="sp-regla-item" data-color="#334155" style="background-color: #334155;" title="Pizarra Ejecutivo"></button>
+            <button type="button" class="sp-regla-item" data-color="#4338ca" style="background-color: #4338ca;" title="Índigo Profundo"></button>
+            <button type="button" class="sp-regla-item" data-color="#881337" style="background-color: #881337;" title="Borgoña Clásico"></button>
+        </div>
+    </div>
+</div>
+
+<script id="sp-theme-widget-js">
+    document.addEventListener('DOMContentLoaded', () => {
+        const nombres = { light: 'Claro', dark: 'Oscuro', auto: 'Sistema' };
+        const aplicarTema = (tema) => {
+            const real = tema === 'auto'
+                ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : tema;
+            document.documentElement.setAttribute('data-bs-theme', real);
+            const badge = document.getElementById('sp-tema-badge');
+            if (badge) badge.textContent = nombres[tema] || 'Sistema';
+            document.querySelectorAll('[data-tema]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tema') === tema);
+            });
+        };
+
+        const aplicarColor = (color) => {
+            document.documentElement.style.setProperty('--sp-accent', color);
+            document.querySelectorAll('[data-color]').forEach(sw => {
+                sw.classList.toggle('active', sw.getAttribute('data-color') === color);
+            });
+        };
+
+        aplicarTema(localStorage.getItem('segurospro-tema') || 'auto');
+        aplicarColor(localStorage.getItem('segurospro-color') || '#0d6efd');
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if ((localStorage.getItem('segurospro-tema') || 'auto') === 'auto') aplicarTema('auto');
+        });
+
+        document.querySelectorAll('[data-tema]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const elegido = btn.getAttribute('data-tema');
+                localStorage.setItem('segurospro-tema', elegido);
+                aplicarTema(elegido);
+            });
+        });
+
+        document.querySelectorAll('[data-color]').forEach(sw => {
+            sw.addEventListener('click', () => {
+                const color = sw.getAttribute('data-color');
+                localStorage.setItem('segurospro-color', color);
+                aplicarColor(color);
+            });
+        });
+    });
+</script>
+
 </body>
 </html>
